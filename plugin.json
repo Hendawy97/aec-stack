@@ -27,5 +27,6 @@
     "drawing-review",
     "quantity-takeoff"
   ],
-  "skills": "./skills/"
+  "skills": "./skills/",
+  "logo": "assets/icon.svg"
 }
