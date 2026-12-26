@@ -192,14 +192,14 @@ def validate(root: Path) -> list[str]:
         ):
             failures.append(f"{mk_rel} must list plugin aec-stack with source '.'")
 
-    # 6. LICENSE contains "MIT License".
+    # 6. LICENSE contains "GNU AFFERO GENERAL PUBLIC LICENSE".
     license_path = root / "LICENSE"
     if not license_path.is_file():
         failures.append("Missing LICENSE file")
     else:
         license_text = license_path.read_text(encoding="utf-8")
-        if "MIT License" not in license_text:
-            failures.append('LICENSE must contain "MIT License"')
+        if "GNU AFFERO GENERAL PUBLIC LICENSE" not in license_text:
+            failures.append('LICENSE must contain "GNU AFFERO GENERAL PUBLIC LICENSE"')
 
     # 7. README contains sections for Cursor, Claude Code, Claude Desktop, ChatGPT, and "Firm Pack waitlist".
     readme_path = root / "README.md"

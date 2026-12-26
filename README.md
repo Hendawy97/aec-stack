@@ -66,4 +66,4 @@ The Firm Pack waitlist link will be published with the public launch. Until then
 
 ## License
 
-MIT License. See [LICENSE](./LICENSE).
+GNU Affero General Public License v3.0 (`AGPL-3.0-only`). See [LICENSE](./LICENSE). The hosted checking engine (`aec-stack-engine`) is proprietary and All Rights Reserved.
