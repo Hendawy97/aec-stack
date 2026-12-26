@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Hendawy97/aec-stack",
+  "title": "aec-stack",
+  "description": "Deterministic Revit schedule QA and quantity takeoff checks for architects and BIM teams.",
+  "repository": {
+    "url": "https://github.com/Hendawy97/aec-stack",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://aec-stack-engine.vercel.app/mcp"
+    }
+  ]
+}
