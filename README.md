@@ -1,67 +1,69 @@
-# aec-stack
+# AEC Stack
 
-`aec-stack` is a thin plugin for Cursor, Claude Code, and MCP-compatible AI assistants. It contains workflow skills and configuration only—all AEC/BIM quality assurance checks execute remotely on the **aec-stack engine** over Remote MCP (`before_issue_check`, `takeoff_check`, `engine_health`), and the agent presents the engine's verdict unchanged.
+AEC Stack checks your drawings before you issue them and checks your quantity takeoffs. It works inside the AI assistant you already use: Claude, Cursor, or ChatGPT. The checks run on the hosted AEC Stack engine, and your assistant shows you the result exactly as the engine returned it.
 
-## Installation
+**Your engine address:** `https://aec-stack-engine.vercel.app/mcp`
 
-Set your engine endpoint (ending in `/mcp`) and optional Team/Firm Pack API key in your environment:
+The free version needs no account, no API key, and no installation of Python.
 
-```bash
-export AEC_STACK_MCP_URL="https://YOUR-ENGINE-HOST/mcp"
-export AEC_STACK_API_KEY="your-optional-api-key"
-```
+## Setup (pick your app)
+
+### Claude Desktop / claude.ai / Cowork
+
+1. Open **Settings**, then **Connectors**.
+2. Click **Add custom connector**.
+3. Paste `https://aec-stack-engine.vercel.app/mcp` and save. Then ask: "Check engine health".
 
 ### Cursor
 
-1. Install this plugin in Cursor (via `.cursor-plugin/plugin.json`) or copy [`mcp-config.example.json`](./mcp-config.example.json) to `.cursor/mcp.json`.
-2. Ensure `AEC_STACK_MCP_URL` (and optional `AEC_STACK_API_KEY`) are exported in your environment.
-3. Run `/setup-aec` in Cursor chat to verify connectivity via `engine_health`.
+1. Once AEC Stack is listed in the Cursor Marketplace, click **Install**. Until then, open **Cursor Settings**, then **MCP**.
+2. Add a new server and paste `https://aec-stack-engine.vercel.app/mcp`.
+3. Save, and ask: "Check engine health".
 
 ### Claude Code
 
-1. Add this repository as a Claude Code plugin (reads `.claude-plugin/plugin.json` and `.mcp.json`).
-2. Export `AEC_STACK_MCP_URL` and optional `AEC_STACK_API_KEY` in your shell before running `claude`.
-3. Run `/setup-aec` to verify the Remote MCP connection with `engine_health`.
-
-### Claude Desktop
-
-1. Open **Settings -> Connectors** in Claude Desktop and add a **Remote MCP** connector.
-2. Enter your engine URL (`https://YOUR-ENGINE-HOST/mcp`) and optional Team/Firm Pack bearer key.
-3. Ask Claude to run `engine_health` to confirm the connection.
+1. Run `claude plugin marketplace add Hendawy97/aec-stack`.
+2. Install the `aec-stack` plugin from that marketplace.
+3. Ask: "Check engine health".
 
 ### ChatGPT
 
-1. Open **Settings -> Connectors** in ChatGPT and add a custom **Remote MCP** server.
-2. Provide your Remote MCP URL (`https://YOUR-ENGINE-HOST/mcp`) and optional bearer authentication key.
-3. Call `engine_health` to confirm `before_issue_check` and `takeoff_check` are available.
+1. Open **Settings**, then **Connectors** (turn on developer mode if asked).
+2. Add a custom MCP connector.
+3. Paste `https://aec-stack-engine.vercel.app/mcp` and save. Then ask: "Check engine health".
 
-## Commands & Principles
+If the health check says `status: ok`, you are ready.
 
-| Skill / Command | Purpose |
+## What you can ask
+
+| Command | What it does |
 | --- | --- |
-| `/aec-mode` | Intent router for AEC/BIM QA tasks; dispatches to the right workflow and enforces all 3 principles. |
-| `/before-issue` | Pre-issue drawing, sheet naming, revision, parameter, and warning QA via `before_issue_check`. |
-| `/takeoff-check` | Quantity takeoff, schedule, BOQ, and IFC quantity sanity check and category rollup via `takeoff_check`. |
-| `/setup-aec` | Configure `AEC_STACK_MCP_URL` / `AEC_STACK_API_KEY` per client and verify via `engine_health`. |
-| `principle-evidence-by-element-id` | Every finding must cite an explicit Element ID or sheet number from engine output. |
-| `principle-exception-never-guess` | Missing or unclear data stays `EXCEPTION` as returned by the engine; never guess or upgrade to `PASS`. |
-| `principle-preview-and-single-undo` | Preview edits before mutating live models in a single undoable transaction (Slice 1 is read-only). |
+| `/aec-mode` | Send your request to the right check. |
+| `/before-issue` | Check sheets before issue: sheet numbers, names, revisions, parameters, and model warnings. |
+| `/takeoff-check` | Check quantity takeoffs, schedules, and BOQs for mistakes and totals. |
+| `/setup-aec` | Help connect your app and confirm it works. |
+
+Three safety rules always apply:
+
+- Every finding names the element ID or sheet number it came from.
+- Missing or unclear data is reported as an exception, never guessed or marked as passed.
+- Changes to a live model are previewed first and can be undone in one step. This version only reads and reports.
 
 ## Examples
 
-- [Before-Issue Check Example](./examples/before_issue_example.md)
-- [Takeoff Check Example](./examples/takeoff_check_example.md)
+- [Before-issue check example](./examples/before_issue_example.md)
+- [Takeoff check example](./examples/takeoff_check_example.md)
 
 ## Privacy
 
-`aec-stack` only sends lightweight structured JSON payloads—such as sheet numbers, sheet names, parameter values, warning summaries, quantity rows, and Element IDs—to the Remote MCP engine. Your raw authoring models (`.rvt`, `.ifc`, `.dwg`) are **never** uploaded.
+AEC Stack sends only small pieces of structured information to the engine, such as sheet numbers, sheet names, parameter values, warning summaries, quantity rows, and element IDs. Your model files (`.rvt`, `.ifc`, `.dwg`) are **never** uploaded.
 
 ## Need your firm's own standards? Firm Pack waitlist
 
-Want custom sheet naming conventions, discipline-specific parameter rules, and firm-wide QA packs enforced automatically on the hosted engine?
+Want your own sheet naming rules, discipline parameters, and firm-wide checks?
 
 The Firm Pack waitlist link will be published with the public launch. Until then, open an issue in this repository titled "Firm Pack waitlist".
 
 ## License
 
-This thin plugin wrapper is licensed under the [MIT License](./LICENSE).
+MIT License. See [LICENSE](./LICENSE).

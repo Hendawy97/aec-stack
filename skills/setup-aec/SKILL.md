@@ -1,51 +1,42 @@
 ---
 name: setup-aec
-description: Configure AEC_STACK_MCP_URL and optional AEC_STACK_API_KEY across Cursor, Claude Code, Claude Desktop, and ChatGPT, and verify with engine_health.
+description: Connect Claude, Cursor, or ChatGPT to the hosted AEC Stack engine in three simple steps, with no API key, and confirm it works with engine_health.
 ---
 
-# Setup AEC Stack (`/setup-aec`)
+# Set up AEC Stack (`/setup-aec`)
 
-Guide the user through connecting their AI client to the `aec-stack` Remote MCP engine and verifying connectivity.
+Help the user connect their AI app to AEC Stack. Use plain language and short steps. Most users are architects, not developers.
 
-## Required Environment Variables
+**Engine address:** `https://aec-stack-engine.vercel.app/mcp`
 
-- `AEC_STACK_MCP_URL` *(required)*: Full Remote MCP endpoint URL of your `aec-stack` engine server ending in `/mcp` (for example, `https://YOUR-ENGINE-HOST/mcp`).
-- `AEC_STACK_API_KEY` *(optional)*: Bearer API key for Team or Firm Pack rule access. Leave unset or empty for standard public tier servers that do not require a key.
+The free version needs **no API key**. Do not ask the user for a key, a terminal, or any installation.
 
-**Security rule**: Never print, echo, or repeat the value of `AEC_STACK_API_KEY` back in chat, logs, or files.
+## Three steps, by app
 
-## Client Configuration
+### Claude Desktop / claude.ai / Cowork
+1. Open **Settings**, then **Connectors**.
+2. Click **Add custom connector**.
+3. Paste `https://aec-stack-engine.vercel.app/mcp` and save.
 
-### 1. Cursor
-Add the server to `.cursor/mcp.json` (project or global `~/.cursor/mcp.json`) using environment variable expansion (see `mcp-config.example.json`):
+### Cursor
+1. If AEC Stack is listed in the Cursor Marketplace, click **Install**. Otherwise open **Cursor Settings**, then **MCP**.
+2. Add a new server and paste `https://aec-stack-engine.vercel.app/mcp`.
+3. Save.
 
-```json
-{
-  "mcpServers": {
-    "aec-stack": {
-      "type": "http",
-      "url": "${AEC_STACK_MCP_URL}",
-      "headers": {
-        "Authorization": "Bearer ${AEC_STACK_API_KEY}"
-      }
-    }
-  }
-}
-```
+### Claude Code
+1. Run `claude plugin marketplace add Hendawy97/aec-stack`.
+2. Install the `aec-stack` plugin from that marketplace.
+3. Start Claude Code again if the plugin is not loaded yet.
 
-Export `AEC_STACK_MCP_URL` (and optional `AEC_STACK_API_KEY`) in your shell environment before launching Cursor.
+### ChatGPT
+1. Open **Settings**, then **Connectors**.
+2. Add a custom MCP connector.
+3. Paste `https://aec-stack-engine.vercel.app/mcp` and save.
 
-### 2. Claude Code
-Install or enable the `aec-stack` plugin (which includes `.mcp.json`), or add the `aec-stack` entry to your project `.mcp.json`. Export `AEC_STACK_MCP_URL` and optional `AEC_STACK_API_KEY` in your terminal prior to starting `claude`.
+## Confirm it works
 
-### 3. Claude Desktop
-Open **Settings -> Connectors** (or **Integrations**), choose **Add Remote MCP Connector**, and enter your Remote MCP URL ending in `/mcp` (plus your Team/Firm Pack authorization token if applicable).
+1. Call the `engine_health` tool.
+2. Show the user the result as returned. It works when `status` is `ok`.
+3. If it fails, check that the address ends in `/mcp` and is spelled exactly as above, then restart the app and try again.
 
-### 4. ChatGPT
-Open **Settings -> Connectors / Custom MCP**, add a new Remote MCP connector pointing to your `AEC_STACK_MCP_URL` (ending in `/mcp`), and configure bearer authentication if using a Team/Firm Pack key.
-
-## Verify Connection
-
-1. Call the Remote MCP tool `engine_health`.
-2. Report the returned engine health status, version, and active tier/pack metadata unchanged.
-3. If `engine_health` fails or is not registered, double-check that `AEC_STACK_MCP_URL` ends with `/mcp`, that the client was restarted after setting environment variables, and never display the user's secret key.
+If the user has a Team or Firm Pack key, it can be added as a bearer token in the app's connector settings. Never print, repeat, or save that key in chat, logs, or files.

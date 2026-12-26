@@ -17,6 +17,8 @@ REQUIRED_JSON_FILES = [
     ".claude-plugin/plugin.json",
     ".mcp.json",
     "mcp-config.example.json",
+    ".cursor-plugin/marketplace.json",
+    ".claude-plugin/marketplace.json",
 ]
 
 REQUIRED_SKILLS = [
@@ -46,6 +48,8 @@ REQUIRED_README_SECTIONS = [
     "ChatGPT",
     "Firm Pack waitlist",
 ]
+
+LIVE_MCP_URL = "https://aec-stack-engine.vercel.app/mcp"
 
 EXCLUDED_DIRS = {".git", ".venv", "__pycache__"}
 
@@ -149,18 +153,44 @@ def validate(root: Path) -> list[str]:
                 if token.lower() in content_lower:
                     failures.append(f"Leaked engine logic '{token}' found in {rel}")
 
-    # 5. .mcp.json references ${AEC_STACK_MCP_URL} and ${AEC_STACK_API_KEY} and contains no literal secret.
-    mcp_path = root / ".mcp.json"
-    if not mcp_path.is_file():
-        failures.append("Missing .mcp.json")
-    else:
+    # 5. .mcp.json and mcp-config.example.json point at the live engine URL, need no API key, and contain no literal secret.
+    for mcp_rel in (".mcp.json", "mcp-config.example.json"):
+        mcp_path = root / mcp_rel
+        if not mcp_path.is_file():
+            failures.append(f"Missing {mcp_rel}")
+            continue
         mcp_text = mcp_path.read_text(encoding="utf-8")
-        if "${AEC_STACK_MCP_URL}" not in mcp_text:
-            failures.append(".mcp.json must reference ${AEC_STACK_MCP_URL}")
-        if "${AEC_STACK_API_KEY}" not in mcp_text:
-            failures.append(".mcp.json must reference ${AEC_STACK_API_KEY}")
+        try:
+            servers = json.loads(mcp_text).get("mcpServers", {})
+            url = servers.get("aec-stack", {}).get("url")
+        except Exception:
+            url = None
+        if url != LIVE_MCP_URL:
+            failures.append(f"{mcp_rel} must point aec-stack at {LIVE_MCP_URL}")
+        if "YOUR-ENGINE-HOST" in mcp_text or "${AEC_STACK_MCP_URL}" in mcp_text:
+            failures.append(f"{mcp_rel} still contains a placeholder engine URL")
         if re.search(r"Bearer\s+(?!\$\{[A-Za-z0-9_]+\})[A-Za-z0-9._\-+/=]{12,}", mcp_text):
-            failures.append(".mcp.json contains a literal Bearer secret token")
+            failures.append(f"{mcp_rel} contains a literal Bearer secret token")
+
+    # 5b. Marketplace manifests for Cursor and Claude Code.
+    for mk_rel in (".cursor-plugin/marketplace.json", ".claude-plugin/marketplace.json"):
+        mk_path = root / mk_rel
+        if not mk_path.is_file():
+            failures.append(f"Missing {mk_rel}")
+            continue
+        try:
+            mk = json.loads(mk_path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if mk.get("name") != "aec-stack":
+            failures.append(f"{mk_rel} name must be 'aec-stack'")
+        if not isinstance(mk.get("owner"), dict) or not mk["owner"].get("name"):
+            failures.append(f"{mk_rel} must have owner.name")
+        plugins = mk.get("plugins")
+        if not isinstance(plugins, list) or not any(
+            isinstance(p, dict) and p.get("name") == "aec-stack" and p.get("source") == "." for p in plugins
+        ):
+            failures.append(f"{mk_rel} must list plugin aec-stack with source '.'")
 
     # 6. LICENSE contains "MIT License".
     license_path = root / "LICENSE"

@@ -1,0 +1,17 @@
+{
+  "name": "aec-stack",
+  "owner": {
+    "name": "Ahmed Hendawy",
+    "url": "https://github.com/Hendawy97"
+  },
+  "metadata": {
+    "description": "AEC/BIM quality checks for drawings and quantity takeoffs."
+  },
+  "plugins": [
+    {
+      "name": "aec-stack",
+      "source": ".",
+      "description": "Before-issue drawing review and quantity takeoff checks for architects and BIM teams, powered by the hosted AEC Stack engine."
+    }
+  ]
+}

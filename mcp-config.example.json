@@ -2,10 +2,7 @@
   "mcpServers": {
     "aec-stack": {
       "type": "http",
-      "url": "https://YOUR-ENGINE-HOST/mcp",
-      "headers": {
-        "Authorization": "Bearer ${AEC_STACK_API_KEY}"
-      }
+      "url": "https://aec-stack-engine.vercel.app/mcp"
     }
   }
 }
