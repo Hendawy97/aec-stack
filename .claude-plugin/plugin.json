@@ -1,0 +1,11 @@
+{
+  "name": "aec-stack",
+  "description": "Thin AEC/BIM quality assurance skills for pre-issue drawing review and quantity takeoff checks powered by the aec-stack Remote MCP engine.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Ahmed Hendawy"
+  },
+  "homepage": "https://github.com/Hendawy97/aec-stack",
+  "repository": "https://github.com/Hendawy97/aec-stack",
+  "license": "MIT"
+}

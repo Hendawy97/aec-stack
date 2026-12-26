@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "aec-stack": {
+      "type": "http",
+      "url": "https://YOUR-ENGINE-HOST/mcp",
+      "headers": {
+        "Authorization": "Bearer ${AEC_STACK_API_KEY}"
+      }
+    }
+  }
+}
